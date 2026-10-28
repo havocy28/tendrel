@@ -20,11 +20,13 @@ where you're headed.
 
 Each frustration maps onto something tendrel does about it:
 
-| The frustration | What tendrel does |
-|---|---|
-| Agents forget results and state across sessions | The graph persists results as typed nodes in the repo; the SessionStart report resurfaces them every session |
-| Multiple paths in flight at once | Theories and experiments are parallel typed containers, so the graph shows every live path in one view |
-| The destination keeps moving as results land | Dependency edges plus invalidation: when a result changes, tendrel traces what is now blocked or untrustworthy, so the target re-derives from evidence instead of drifting |
+- **Agents forget results and state across sessions.** The graph persists results as typed nodes
+  in the repo; the SessionStart report resurfaces them every session.
+- **Multiple paths are in flight at once.** Theories and experiments are parallel typed
+  containers, so the graph shows every live path in one view.
+- **The destination keeps moving as results land.** Dependency edges plus invalidation: when a
+  result changes, tendrel traces what is now blocked or untrustworthy, so the target re-derives
+  from evidence instead of drifting.
 
 ## How it's different
 
@@ -45,17 +47,43 @@ piece the rest of the agent toolchain doesn't do.
 Exactly **one** thing happens automatically. Everything else you invoke, by slash command or by
 just talking. Nothing ever interrupts you mid-task.
 
-| | When it happens | What it does |
-|---|---|---|
-| **SessionStart report** | **Automatic**, every session opened in a repo that has a `graph/` dir | Injects an anomaly-led summary: node count, nodes with empty bodies, `depends_on` edges pointing at missing nodes, open theories, unvalidated/blocked pipeline nodes. Silent in any repo without `graph/`. |
-| **Reconcile** | On demand, `/tendrel:reconcile` or *"reconcile the graph"* | Folds recent work into `graph/`: new/updated nodes, status transitions, edges; traces downstream on an invalidation; appends friction. |
-| **Status view** | On demand, `/tendrel:status` or *"regenerate status.md"* | Regenerates `status.md`: a mermaid diagram of your graph plus text sections (theories by stage, nodes by evidence status, decisions, ideas). |
-| **Seed** | On demand, `/tendrel:seed` or *"seed the graph"* | Guided first-population of an empty graph from your project's current state; proposes nodes for approval before writing. |
-| **Lint** | On demand, `/tendrel:lint` or *"lint the graph"* | Runs a deterministic, read-only integrity check over `graph/`: dangling edges (node IDs and repo-relative paths), mutual or reversed `invalidated_by`/`supersedes`/`part_of` pairs, invalid kinds/statuses, duplicate IDs, `depends_on` cycles, invalidation-consistency, and `provenance:` paths that don't resolve; also warns on a planned experiment missing `abandon_if`, a complete experiment missing `compared_to`, and a `reopen_when` naming a missing node. `--explain` renders each edge with its target's first line; `--precheck` prints the stale-gate/exit/deferred/futility block that `/tendrel:next` quotes. On errors, offers approval-gated repair; never auto-writes. |
-| **Calibrate** | On demand, `/tendrel:calibrate` or *"are my numbers checkable?"* | Measures whether the numbers in your graph could be checked against the artifacts they cite: how many nodes assert precise figures, how many declare `provenance:`, how often a figure is found in its cited artifact, and how often it matches an unrelated one by chance. Read-only diagnostic; writes nothing. |
-| **Next** | On demand, `/tendrel:next` or *"what should we run next?"* | Reads the whole graph and returns a plain-language state-of-the-investigation brief that ends in one verdict, continue, conclude, or wait, with 2-3 grounded next-experiment proposals when it's continue, each with why-now and what-to-skip (the things you already ruled out). Read-only; writes nothing. |
-| **Dependency query** | On demand, natural language | *"what depends on NODE-004?"* / *"what's blocking THEORY-002?"*, traversal over the typed edges. |
-| **Wiki ingest** | On demand, natural language | *"fold `raw/paper.pdf` into the wiki"*, reference knowledge into `wiki/` concept pages. |
+**Automatic**
+
+- **SessionStart report**, every session opened in a repo that has a `graph/` dir. Injects an
+  anomaly-led summary: node count, nodes with empty bodies, `depends_on` edges pointing at missing
+  nodes, open theories, unvalidated/blocked pipeline nodes. Silent in any repo without `graph/`.
+
+**On demand**, by slash command or by asking in plain words
+
+- **Reconcile**: `/tendrel:reconcile` or *"reconcile the graph"*. Folds recent work into
+  `graph/`: new/updated nodes, status transitions, edges; traces downstream on an invalidation;
+  appends friction.
+- **Status view**: `/tendrel:status` or *"regenerate status.md"*. Regenerates `status.md`: a
+  mermaid diagram of your graph plus text sections (theories by stage, nodes by evidence status,
+  decisions, ideas).
+- **Seed**: `/tendrel:seed` or *"seed the graph"*. Guided first-population of an empty graph from
+  your project's current state; proposes nodes for approval before writing.
+- **Lint**: `/tendrel:lint` or *"lint the graph"*. Runs a deterministic, read-only integrity check
+  over `graph/`: dangling edges (node IDs and repo-relative paths), mutual or reversed
+  `invalidated_by`/`supersedes`/`part_of` pairs, invalid kinds/statuses, duplicate IDs,
+  `depends_on` cycles, invalidation-consistency, and `provenance:` paths that don't resolve; also
+  warns on a planned experiment missing `abandon_if`, a complete experiment missing
+  `compared_to`, and a `reopen_when` naming a missing node. `--explain` renders each edge with its
+  target's first line; `--precheck` prints the stale-gate/exit/deferred/futility block that
+  `/tendrel:next` quotes. On errors, offers approval-gated repair; never auto-writes.
+- **Calibrate**: `/tendrel:calibrate` or *"are my numbers checkable?"*. Measures whether the
+  numbers in your graph could be checked against the artifacts they cite: how many nodes assert
+  precise figures, how many declare `provenance:`, how often a figure is found in its cited
+  artifact, and how often it matches an unrelated one by chance. Read-only diagnostic; writes
+  nothing.
+- **Next**: `/tendrel:next` or *"what should we run next?"*. Reads the whole graph and returns a
+  plain-language state-of-the-investigation brief that ends in one verdict, continue, conclude,
+  or wait, with 2-3 grounded next-experiment proposals when it's continue, each with why-now and
+  what-to-skip (the things you already ruled out). Read-only; writes nothing.
+- **Dependency query**: natural language, *"what depends on NODE-004?"* / *"what's blocking
+  THEORY-002?"*, traversal over the typed edges.
+- **Wiki ingest**: natural language, *"fold `raw/paper.pdf` into the wiki"*, reference knowledge
+  into `wiki/` concept pages.
 
 The behavior contract for all of it lives in one skill (`plugin/skills/research-graph/SKILL.md`);
 the commands and natural language are just two doors into the same room.
@@ -83,7 +111,7 @@ Six kinds of typed node, connected by seven directed edge relations. See a real 
 in [`examples/doc-search/status.md`](examples/doc-search/status.md) (GitHub draws the graph inline).
 
 ```mermaid
-flowchart LR
+flowchart TB
   EXP["experiment<br/>EXP-"] -->|part_of| THEORY(["theory<br/>THEORY-"])
   EXP -->|validates| DEC["decision<br/>DEC-"]
   NODE["pipeline_node<br/>NODE-"] -->|depends_on| NODE2["pipeline_node"]
@@ -92,30 +120,38 @@ flowchart LR
   OBS["observation<br/>OBS-"] -->|motivated_by| THEORY
 ```
 
-| Kind | ID | Lifecycle |
-|---|---|---|
-| `experiment` | `EXP-` | planned · running · complete · abandoned · deferred |
-| `theory` | `THEORY-` | idea · backtest · paper_trade · live_small · live_full · shelved |
-| `pipeline_node` | `NODE-` | untested · assumed_working · validated · invalidated · blocked |
-| `decision` | `DEC-` | active · under_review · reversed |
-| `idea` | `IDEA-` | open · promoted · dropped · deferred |
-| `observation` | `OBS-` | (none) |
+| Kind (ID) | Lifecycle |
+|---|---|
+| `experiment` (`EXP-`) | planned · running · complete · abandoned · deferred |
+| `theory` (`THEORY-`) | idea · backtest · paper_trade · live_small · live_full · shelved |
+| `pipeline_node` (`NODE-`) | untested · assumed_working · validated · invalidated · blocked |
+| `decision` (`DEC-`) | active · under_review · reversed |
+| `idea` (`IDEA-`) | open · promoted · dropped · deferred |
+| `observation` (`OBS-`) | (none) |
 
 An **annotated node** is YAML frontmatter (flat, one field per line) plus a lab-notebook body:
 
 ```markdown
 ---
-id: EXP-002                          # human-readable, zero-padded, per-(project, kind)
-kind: experiment                     # one of the six kinds
-status: complete                     # from that kind's lifecycle
+# zero-padded, per (project, kind)
+id: EXP-002
+# one of the six kinds
+kind: experiment
+# from that kind's lifecycle
+status: complete
 question: "Does hybrid beat vector-only?"
-config: {retriever: hybrid, n: 200}  # per-kind attributes (flat inline map)
+# per-kind attributes (flat inline map)
+config: {retriever: hybrid, n: 200}
 result: "nDCG@10 0.71 (+10 pts)"
-edges:                               # typed, directed edges to other nodes (or wiki/ paths)
-  - {rel: validates, to: THEORY-001}     # this experiment supports a theory
-  - {rel: invalidated_by, to: NODE-003}  # ...and undermines a pipeline node
+# directed edges (to nodes or wiki/ paths)
+edges:
+  # this experiment supports a theory
+  - {rel: validates, to: THEORY-001}
+  # ...and undermines a pipeline node
+  - {rel: invalidated_by, to: NODE-003}
 ---
-Hybrid wins clearly; supersedes the vector-only retriever.   # the body: your lab notes
+Hybrid wins clearly; it supersedes the
+vector-only retriever.
 ```
 
 Full reference: [`docs/node-model.md`](docs/node-model.md). How it all works under the hood:
@@ -128,7 +164,7 @@ This is the moment tendrel exists for. Before: the vector-only retriever is assu
 end-to-end answer quality rests on it. A hybrid-retrieval experiment is running:
 
 ```mermaid
-flowchart LR
+flowchart TB
   EXP002["EXP-002<br/>hybrid retrieval<br/>(running)"]
   NODE002["NODE-002<br/>embedding index<br/>(validated)"]
   NODE003["NODE-003<br/>vector-only retriever<br/>(assumed_working)"]
@@ -144,7 +180,7 @@ retriever **invalidated**, and traces downstream: answer quality depended on it,
 **blocked**. Red is dead, orange is waiting on a decision from you:
 
 ```mermaid
-flowchart LR
+flowchart TB
   EXP002["EXP-002<br/>hybrid retrieval<br/>(complete)"]
   NODE002["NODE-002<br/>embedding index<br/>(validated)"]
   NODE003["NODE-003<br/>vector-only retriever<br/>(invalidated)"]
@@ -246,9 +282,12 @@ them (or use an unrecognized value) and tendrel behaves exactly as it does today
 changes for existing projects.
 
 ```
-verbosity = normal    # succinct | normal | off   how much the report and summaries surface
-background = off       # on | off                  run status in a subagent, off-transcript
-reconcile = ask        # ask | auto                whether unprompted reconciles ask before writing
+# how much the report and summaries surface: succinct | normal | off
+verbosity = normal
+# run status in a subagent, off-transcript: on | off
+background = off
+# whether unprompted reconciles ask before writing: ask | auto
+reconcile = ask
 ```
 
 - **`verbosity`** trims what you see. `succinct` keeps the SessionStart report and command
