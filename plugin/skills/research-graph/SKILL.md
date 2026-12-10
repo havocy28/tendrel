@@ -308,8 +308,8 @@ repo-relative paths (a tracked path resolves silently, an untracked present path
 matched by the repo `.gitignore` is silent, a missing path errors). The consistency rule cascades:
 because a blocked dependency also triggers it, invalidation must propagate all the way down a
 chain, not just one hop. It exits non-zero on errors; warnings (like an empty body) do not fail.
-It also warns, never errors, on a planned experiment that has a `config` and no `abandon_if`, on a
-complete experiment carrying a `validates` edge with no `compared_to`, and on a node-form
+It also warns, never errors, on a planned experiment that has a `config` and no `abandon_if` or no
+`compared_to` (both are named before the run, never backfilled onto finished work), and on a node-form
 `reopen_when` naming a node that does not exist or a status that node's kind cannot hold.
 `--explain` is available on demand ("explain the edges", "what does each edge point at?") and
 renders every edge, or only those of the node IDs you name, with its target's first line, so an

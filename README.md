@@ -67,8 +67,8 @@ just talking. Nothing ever interrupts you mid-task.
   over `graph/`: dangling edges (node IDs and repo-relative paths), mutual or reversed
   `invalidated_by`/`supersedes`/`part_of` pairs, invalid kinds/statuses, duplicate IDs,
   `depends_on` cycles, invalidation-consistency, and `provenance:` paths that don't resolve; also
-  warns on a planned experiment missing `abandon_if`, a complete experiment missing
-  `compared_to`, and a `reopen_when` naming a missing node. `--explain` renders each edge with its
+  warns on a planned experiment with a `config` but no `abandon_if` or `compared_to`, and a
+  `reopen_when` naming a missing node. `--explain` renders each edge with its
   target's first line; `--precheck` prints the stale-gate/exit/deferred/futility block that
   `/tendrel:next` quotes. On errors, offers approval-gated repair; never auto-writes.
 - **Calibrate**: `/tendrel:calibrate` or *"are my numbers checkable?"*. Measures whether the

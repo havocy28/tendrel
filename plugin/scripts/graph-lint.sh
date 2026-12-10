@@ -290,17 +290,19 @@ for nid, rec in nodes.items():
         # Exit hygiene, warn only. A planned experiment that already carries a `config` is specified
         # well enough to pre-register the number or outcome that would end the line, so the nudge
         # lands there and nowhere else: a planned node with no config is still being shaped, and
-        # nagging it would teach people to ignore the warning. A complete experiment whose
-        # `validates` edge claims support for something should name the null or comparison group
-        # its result beat; without `compared_to` the brief cannot tell a real gain from a rerun.
-        if kind == "experiment" and status == "planned" and not rec["abandon_if"] \
+        # nagging it would teach people to ignore the warning. The same moment is when to name the
+        # null or comparison group (`compared_to`): before the run it is cheap and honest, while
+        # backfilling it onto a finished experiment invites a plausible baseline nobody ran. So
+        # completed work never warns; the skill still reads a `validates` edge from an experiment
+        # with no `compared_to` as provisional support, straight from the frontmatter.
+        if kind == "experiment" and status == "planned" \
                 and re.search(r"^config\s*:", rec["fm"], re.M):
-            warnings.append(f"{nid}: planned experiment has a config but no 'abandon_if' "
-                            "(pre-register what would end this line before running it)")
-        if kind == "experiment" and status == "complete" and not rec["compared_to"] \
-                and any(rel == "validates" for rel, _ in rec["edges"]):
-            warnings.append(f"{nid}: complete experiment validates something but names no "
-                            "'compared_to' (the null or comparison group the result beat)")
+            if not rec["abandon_if"]:
+                warnings.append(f"{nid}: planned experiment has a config but no 'abandon_if' "
+                                "(pre-register what would end this line before running it)")
+            if not rec["compared_to"]:
+                warnings.append(f"{nid}: planned experiment has a config but no 'compared_to' "
+                                "(name the null or comparison group the result must beat)")
     if not rec["body"]:
         warnings.append(f"{nid}: empty body (claimed but unlogged)")
     # Count how many edges the node declares (list items under `edges:`) versus how many we could
