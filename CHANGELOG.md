@@ -23,8 +23,8 @@ default branch, so the latest tagged version is what installs pull on `/plugin m
   group), `bound` (the effect size a null excludes), and `exit_outcome` (`crossed` or
   `overridden`), a flat marker that keeps a crossed run `complete` with its real result and
   records a decline once so it is never re-raised. The lint warns, never errors, on a planned
-  experiment with a `config` and no `abandon_if`, and on a complete experiment carrying `validates`
-  with no `compared_to`. When reconcile records a result that crosses its `abandon_if`, it proposes
+  experiment with a `config` and no `abandon_if` or no `compared_to`: both are named before the
+  run, and finished work is never asked to backfill them. When reconcile records a result that crosses its `abandon_if`, it proposes
   `exit_outcome: crossed` as its own separate yes or no, never bundled and never applied under any
   `reconcile` value.
 - **Deferred, with a reopen trigger.** Ideas and experiments accept the additive status `deferred`
@@ -64,12 +64,14 @@ default branch, so the latest tagged version is what installs pull on `/plugin m
 
 ### Compatibility
 - Additive in every surface; no existing graph gains a new error. Newly failing patterns: none.
-  New warnings, never errors: a planned experiment with a `config` and no `abandon_if`; a complete
-  experiment carrying `validates` with no `compared_to`; a node-form `reopen_when` naming a node
-  that does not exist, or a status that node's kind cannot hold (such a trigger can never fire, so
-  the pre-check counts it as a judgment call, never as futility). The doc-search example (`examples/doc-search`) gained a `compared_to` line
-  on `EXP-002` to stay at zero warnings under the new check. On the maintainer's 131-node graph the
-  warning count rose from 31 to 43, all `compared_to` warnings, with no new errors. The legacy
+  New warnings, never errors: a planned experiment with a `config` and no `abandon_if` or no
+  `compared_to`; a node-form `reopen_when` naming a node that does not exist, or a status that
+  node's kind cannot hold (such a trigger can never fire, so the pre-check counts it as a judgment
+  call, never as futility). Every warning looks forward: completed experiments are never asked to
+  backfill a baseline, so no existing graph gains a warning for work it already finished. Checked
+  read-only on three real graphs (161, 84, and 45 nodes): warning counts are unchanged from 0.8.0
+  apart from what 0.9.0 itself changes. The doc-search example (`examples/doc-search`) carries a
+  `compared_to` on `EXP-002` as a worked example. The legacy
   byte-identical lint output pin and the backwards-compat sweep (including the new `stop-bundle`
   compat graph) both pass. Stacks on 0.9.0.
 

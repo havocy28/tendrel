@@ -70,8 +70,8 @@ statuses, duplicate IDs, `depends_on` cycles, `provenance:` paths that do not re
 invalidation-consistency rule. That rule is transitive: a node that `depends_on` an `invalidated`
 (or already-`blocked`) node must itself be `blocked`, so an invalidation that only propagated one
 level down a chain still fails the check. It also warns, never errors, on a planned experiment
-that has a `config` and no `abandon_if`, on a complete experiment carrying a `validates` edge with
-no `compared_to`, and on a node-form `reopen_when` naming a node that does not exist. It exits
+that has a `config` and no `abandon_if` or no `compared_to` (both are named before the run, never
+backfilled onto finished work), and on a node-form `reopen_when` naming a node that does not exist. It exits
 non-zero on errors and never writes to `graph/`.
 
 Repair is judgment, so it stays with the model and stays approval-gated. On error-severity

@@ -1431,15 +1431,18 @@ status: planned
 question: "Does k=20 beat k=10?"
 config: {retriever: hybrid, k: 20}
 abandon_if: "nDCG@10 gain under 2 pts at n=200"
+compared_to: "k=10, same retriever and n"
 ---
-Planned with a config and a pre-registered exit.'
+Planned with a config, a pre-registered exit, and a named comparison.'
 runlint "$d"
 { [ "$RC" -eq 0 ] && echo "$OUT" | grep -q "0 warning(s)"; } \
-  && ok "planned experiment with a config and an abandon_if -> silent" \
-  || no "planned + config + abandon_if silent" "rc=$RC out=$OUT"
+  && ok "planned experiment with a config, an abandon_if, and a compared_to -> silent" \
+  || no "planned + config + abandon_if + compared_to silent" "rc=$RC out=$OUT"
 
-# 61. R8, second half: a complete experiment that carries a `validates` edge and no `compared_to`
-#     warns and still exits 0 when nothing else is wrong; with a `compared_to` it is silent.
+# 61. R8, second half: the comparison group is named before the run, like the exit. A planned
+#     experiment with a `config`, an `abandon_if`, and no `compared_to` warns about exactly that.
+#     A complete experiment carrying `validates` and no `compared_to` is silent: backfilling a
+#     baseline onto finished work invites one nobody ran, so the lint never asks for it.
 d="$(newfix)"
 node "$d" THEORY-001.md '---
 id: THEORY-001
@@ -1447,6 +1450,19 @@ kind: theory
 status: backtest
 ---
 Hybrid beats vector-only.'
+node "$d" EXP-001.md '---
+id: EXP-001
+kind: experiment
+status: planned
+question: "Does hybrid beat vector-only?"
+config: {retriever: hybrid, n: 200}
+abandon_if: "gain under 2 pts at n=200"
+---
+Planned with a config and an exit, but no named comparison.'
+runlint "$d"
+{ [ "$RC" -eq 0 ] && echo "$OUT" | grep -q "W EXP-001: planned .*compared_to" && echo "$OUT" | grep -q "1 warning(s)"; } \
+  && ok "planned experiment with a config and no compared_to -> warning, exit 0" \
+  || no "planned + config + no compared_to warns" "rc=$RC out=$OUT"
 node "$d" EXP-001.md '---
 id: EXP-001
 kind: experiment
@@ -1458,24 +1474,9 @@ edges:
 ---
 Validates the theory but names no null.'
 runlint "$d"
-{ [ "$RC" -eq 0 ] && echo "$OUT" | grep -q "W EXP-001: .*compared_to" && echo "$OUT" | grep -q "1 warning(s)"; } \
-  && ok "complete experiment with validates and no compared_to -> warning, exit 0" \
-  || no "complete + validates + no compared_to warns" "rc=$RC out=$OUT"
-node "$d" EXP-001.md '---
-id: EXP-001
-kind: experiment
-status: complete
-question: "Does hybrid beat vector-only?"
-result: "+10 pts"
-compared_to: "vector-only retriever, same k and n"
-edges:
-  - {rel: validates, to: THEORY-001}
----
-Validates the theory and names the comparison.'
-runlint "$d"
-{ [ "$RC" -eq 0 ] && echo "$OUT" | grep -q "0 warning(s)"; } \
-  && ok "complete experiment with validates and a compared_to -> silent" \
-  || no "complete + validates + compared_to silent" "rc=$RC out=$OUT"
+{ [ "$RC" -eq 0 ] && ! echo "$OUT" | grep -q "compared_to" && echo "$OUT" | grep -q "0 warning(s)"; } \
+  && ok "complete experiment with validates and no compared_to -> silent (never retroactive)" \
+  || no "complete + validates + no compared_to silent" "rc=$RC out=$OUT"
 
 # 62. `deferred` is an additive status for ideas and experiments only: both lint clean; on a theory
 #     it is still an invalid status (deferred is a choice, blocked is a consequence, and a theory is
